@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>З Днем Народження!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Щоб кнопка не тікала за межі екрану */
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 400px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .question-box {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #eee;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative; /* Важливо для позиціонування кнопки */
+            height: 60px; /* Фіксуємо висоту, щоб блок не стрибав */
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        #yesBtn {
+            background-color: #4CAF50;
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            background-color: #45a049;
+        }
+
+        #noBtn {
+            background-color: #e74c3c;
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+            position: absolute; /* Абсолютне позиціонування для руху */
+            left: 55%; /* Початкова позиція */
+        }
+
+        /* Стилі для конфетті */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-message {
+            color: #4CAF50;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 20px;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="container">
+        <h1>🎉 З Днем Народження! 🎂</h1>
+        <p>Бажаю щастя, здоров'я неймовірних емоцій і гарної вдачі!</p>
+
+        <div class="question-box">
+            <span class="question-text">Чи не проти ти зі мною зіграти якось у волейбол,(ну не зараз звісно,а коли буде гарна погода)? 🏐</span>
+            
+            <div class="buttons" id="btnContainer">
+                <button id="yesBtn" style="position: absolute; left: 20%;">Так</button>
+                <button id="noBtn">Ні</button>
+            </div>
+
+            <div id="successMsg" class="hidden success-message">
+                Ура!  🏐😎
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const btnContainer = document.getElementById('btnContainer');
+        const successMsg = document.getElementById('successMsg');
+        
+        // Логіка втечі кнопки "Ні"
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('click', moveButton); // Для мобільних
+
+        function moveButton() {
+            // Отримуємо розміри контейнера кнопок, щоб кнопка не вилітала за межі блоку питання
+            // Або можна дозволити їй літати по всьому екрану. Зробимо в межах екрану для веселощів.
+            
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+
+            noBtn.style.position = 'fixed'; // Змінюємо на fixed, щоб літала по всьому екрану
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        // Логіка натискання "Так"
+        yesBtn.addEventListener('click', () => {
+            // Ховаємо кнопки
+            noBtn.style.display = 'none';
+            yesBtn.style.display = 'none';
+            
+            // Показуємо повідомлення
+            successMsg.classList.remove('hidden');
+            
+            // Запускаємо конфетті
+            startConfetti();
+        });
+
+        // Простий скрипт для конфетті
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let pieces = [];
+        const numberOfPieces = 200;
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff'];
+
+        function update() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                p.y += p.gravity;
+                p.rotation += p.rotationSpeed;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+
+                if(p.y > canvas.height) p.y = -20;
+            });
+            requestAnimationFrame(update);
+        }
+
+        function startConfetti() {
+            for(let i=0; i<numberOfPieces; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 10 + 5,
+                    gravity: Math.random() * 5 + 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 0.2 - 0.1,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+            update();
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
